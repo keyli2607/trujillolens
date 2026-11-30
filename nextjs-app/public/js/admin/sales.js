@@ -502,13 +502,17 @@
       const orderNum = Math.floor(1000 + Math.random() * 9000);
       const orderCode = `LGT-2026-${orderNum}`;
       
+      const _months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+      const curMonthTxt = _months[now.getMonth()];
+      const curYearNum = now.getFullYear();
+
       state.orders[orderCode] = {
         code: orderCode,
         customer: customerName,
         dni: customerDocNumber,
         phone: customerPhone,
-        receivedDate: `${now.getDate()} de Marzo, 2026`,
-        estimatedDate: `${now.getDate() + (isUrgent ? 1 : 2)} de Marzo, 2026`,
+        receivedDate: `${now.getDate()} de ${curMonthTxt}, ${curYearNum}`,
+        estimatedDate: `${now.getDate() + (isUrgent ? 1 : 2)} de ${curMonthTxt}, ${curYearNum}`,
         brand: frameName.split(' ')[0] || 'LensGroup',
         service: `${frameName} + ${lensName}`,
         treatment: lensName,

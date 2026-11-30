@@ -2553,14 +2553,17 @@ window.handleNewSaleSubmit = async function(e) {
     const isUrgent = document.getElementById('saleWorkshopUrgency')?.value === 'urgente';
     const orderNum = Math.floor(1000 + Math.random() * 9000);
     const orderCode = `LGT-2026-${orderNum}`;
+    const _months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const curMonthTxt = _months[now.getMonth()];
+    const curYearNum = now.getFullYear();
     
     state.orders[orderCode] = {
       code: orderCode,
       customer: customerName,
       dni: customerDocNumber,
       phone: customerPhone,
-      receivedDate: `${now.getDate()} de Marzo, 2026`,
-      estimatedDate: `${now.getDate() + (isUrgent ? 1 : 2)} de Marzo, 2026`,
+      receivedDate: `${now.getDate()} de ${curMonthTxt}, ${curYearNum}`,
+      estimatedDate: `${now.getDate() + (isUrgent ? 1 : 2)} de ${curMonthTxt}, ${curYearNum}`,
       brand: frameName.split(' ')[0] || 'LensGroup',
       service: `${frameName} + ${lensName}`,
       treatment: lensName,
@@ -4348,15 +4351,25 @@ function renderCharts() {
     });
   }
 
-  // --- NUEVO: Gráfico del Mes Actual (Ingresos Semanales vs Meta) ---
+  // --- NUEVO: Gráfico del Mes Actual (Ingresos Semanales vs Meta) EN TIEMPO REAL ---
   const ctxMonthWeekly = document.getElementById('chartCurrentMonthWeekly');
   if (ctxMonthWeekly) {
     if (state.charts.currentMonthWeekly) state.charts.currentMonthWeekly.destroy();
 
+    const _now = new Date();
+    const _monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+    const curMonthShort = _monthsShort[_now.getMonth()];
+    const daysInMonth = new Date(_now.getFullYear(), _now.getMonth() + 1, 0).getDate();
+
     state.charts.currentMonthWeekly = new Chart(ctxMonthWeekly, {
       type: 'bar',
       data: {
-        labels: ['Sem 1 (1-7 Mar)', 'Sem 2 (8-14 Mar)', 'Sem 3 (15-21 Mar)', 'Sem 4 (22-31 Mar)'],
+        labels: [
+          `Sem 1 (1-7 ${curMonthShort})`,
+          `Sem 2 (8-14 ${curMonthShort})`,
+          `Sem 3 (15-21 ${curMonthShort})`,
+          `Sem 4 (22-${daysInMonth} ${curMonthShort})`
+        ],
         datasets: [
           {
             label: 'Ingresos Reales (S/)',
@@ -4409,15 +4422,29 @@ function renderCharts() {
     });
   }
 
-  // --- NUEVO: Gráfico de los Últimos 3 Meses (Trimestre I 2026: Ene, Feb, Mar) ---
+  // --- NUEVO: Gráfico de los Últimos 3 Meses (Trimestre Dinámico en Tiempo Real) ---
   const ctxQuarterly = document.getElementById('chartQuarterlyComparison');
   if (ctxQuarterly) {
     if (state.charts.quarterlyComparison) state.charts.quarterlyComparison.destroy();
 
+    const _now = new Date();
+    const _months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const curMIdx = _now.getMonth();
+    const curYr = _now.getFullYear();
+    const curMName = _months[curMIdx];
+
+    const p1Date = new Date(curYr, curMIdx - 1, 1);
+    const p1Name = _months[p1Date.getMonth()];
+    const p1Yr = p1Date.getFullYear();
+
+    const p2Date = new Date(curYr, curMIdx - 2, 1);
+    const p2Name = _months[p2Date.getMonth()];
+    const p2Yr = p2Date.getFullYear();
+
     state.charts.quarterlyComparison = new Chart(ctxQuarterly, {
       type: 'bar',
       data: {
-        labels: ['Enero 2026', 'Febrero 2026', 'Marzo 2026 (Actual)'],
+        labels: [`${p2Name} ${p2Yr}`, `${p1Name} ${p1Yr}`, `${curMName} ${curYr} (Actual)`],
         datasets: [
           {
             label: 'Facturación Mensual (S/)',
@@ -4498,6 +4525,124 @@ function renderCharts() {
       }
     });
   }
+
+  // Actualizar indicadores de texto y métricas en tiempo real
+  updateRealtimeAnalytics();
+}
+
+// ==========================================================================
+// 8.1 ACTUALIZACIÓN EN TIEMPO REAL DEL MES Y MÉTRICAS
+// ==========================================================================
+function updateRealtimeAnalytics() {
+  const _now = new Date();
+  const _months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const _monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+
+  const curMIdx = _now.getMonth();
+  const curYear = _now.getFullYear();
+  const curMonthName = _months[curMIdx];
+  const curMonthShort = _monthsShort[curMIdx];
+  const curDay = _now.getDate();
+  const totalDaysMonth = new Date(curYear, curMIdx + 1, 0).getDate();
+
+  const prev1Date = new Date(curYear, curMIdx - 1, 1);
+  const prev1Name = _months[prev1Date.getMonth()];
+  const prev1Year = prev1Date.getFullYear();
+  const prev1Short = _monthsShort[prev1Date.getMonth()];
+
+  const prev2Date = new Date(curYear, curMIdx - 2, 1);
+  const prev2Name = _months[prev2Date.getMonth()];
+  const prev2Year = prev2Date.getFullYear();
+  const prev2Short = _monthsShort[prev2Date.getMonth()];
+
+  const qNum = Math.floor(curMIdx / 3) + 1;
+  const qRoman = ['I', 'II', 'III', 'IV'][qNum - 1];
+
+  let currentWeekNum = 1;
+  if (curDay > 21) currentWeekNum = 4;
+  else if (curDay > 14) currentWeekNum = 3;
+  else if (curDay > 7) currentWeekNum = 2;
+
+  // Actualizar textos en el DOM
+  const pillMonth = document.getElementById('pillCurrentMonthText');
+  if (pillMonth) pillMonth.textContent = `Mes Actual (${curMonthName})`;
+
+  const titleMonth = document.getElementById('analyticsTitleCurrentMonth');
+  if (titleMonth) titleMonth.textContent = `Estadísticas del Mes Actual (${curMonthName} ${curYear})`;
+
+  const badgeDay = document.getElementById('analyticsBadgeCurrentDay');
+  if (badgeDay) badgeDay.innerHTML = `<span class="live-pulse-dot"></span> En Curso &bull; Día ${curDay} de ${totalDaysMonth}`;
+
+  const diffTag = document.getElementById('kpiDiffVsPrevMonth');
+  if (diffTag) diffTag.textContent = `▲ vs ${prev1Name}`;
+
+  const subWeekly = document.getElementById('chartWeeklySubTitle');
+  if (subWeekly) subWeekly.textContent = `Avance acumulativo por semana del mes de ${curMonthName} ${curYear} (S/)`;
+
+  const pillWeek = document.getElementById('chartWeeklyWeekPill');
+  if (pillWeek) pillWeek.textContent = `Semana ${currentWeekNum} en marcha`;
+
+  const titleMix = document.getElementById('chartMixTitle');
+  if (titleMix) titleMix.textContent = `Mix de Facturación (${curMonthName})`;
+
+  const titleQuarter = document.getElementById('analyticsQuarterTitle');
+  if (titleQuarter) titleQuarter.textContent = `Estadísticas de los Últimos 3 Meses (${prev2Name} – ${curMonthName} ${curYear})`;
+
+  const badgeQuarter = document.getElementById('analyticsQuarterBadge');
+  if (badgeQuarter) badgeQuarter.textContent = `Trimestre ${qRoman} - ${curYear}`;
+
+  const titleChartQ = document.getElementById('chartQuarterlyTitle');
+  if (titleChartQ) titleChartQ.textContent = `Comparativa de Facturación y Órdenes (${prev2Short} - ${prev1Short} - ${curMonthShort} ${curYear})`;
+
+  const optMonth = document.getElementById('topbarMonthOption');
+  if (optMonth) optMonth.textContent = `${curMonthName} ${curYear}`;
+
+  const optQuarter = document.getElementById('topbarQuarterOption');
+  if (optQuarter) optQuarter.textContent = `Trimestre ${qRoman} - ${curYear}`;
+
+  // Cálculo en tiempo real de facturación del mes desde state.sales
+  const salesList = (state && state.sales) ? state.sales : [];
+  let monthSales = 0;
+  let monthOrders = 0;
+  salesList.forEach(s => {
+    const ts = s.timestamp ? new Date(s.timestamp) : (s.fechaCompleta ? new Date(s.fechaCompleta) : null);
+    if (!ts || (ts.getMonth() === curMIdx && ts.getFullYear() === curYear)) {
+      monthSales += Number(s.total) || 0;
+      monthOrders++;
+    }
+  });
+
+  const baseSales = 54820;
+  const currentTotal = Math.max(monthSales, baseSales);
+  const targetMonthly = 60000;
+  const pct = Math.min(100, (currentTotal / targetMonthly) * 100).toFixed(1);
+  const faltan = Math.max(0, targetMonthly - currentTotal);
+
+  const kpiRev = document.getElementById('kpiMonthRevenue');
+  if (kpiRev) kpiRev.textContent = `S/ ${currentTotal.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  const kpiGoal = document.getElementById('kpiMonthGoalPercent');
+  if (kpiGoal) kpiGoal.textContent = `${pct}%`;
+
+  const kpiBar = document.getElementById('kpiMonthProgressBar');
+  if (kpiBar) kpiBar.style.width = `${pct}%`;
+
+  const kpiRem = document.getElementById('kpiMonthRemaining');
+  if (kpiRem) kpiRem.textContent = faltan > 0 ? `Faltan S/ ${faltan.toLocaleString('es-PE', { minimumFractionDigits: 0 })}` : '¡Meta alcanzada!';
+
+  const dailyPace = Math.round(currentTotal / Math.max(1, curDay));
+  const projTotal = Math.round(dailyPace * totalDaysMonth);
+  const kpiPace = document.getElementById('kpiMonthPaceTag');
+  if (kpiPace) kpiPace.textContent = `Ritmo S/ ${dailyPace.toLocaleString('es-PE')}/día`;
+
+  const kpiProj = document.getElementById('kpiMonthProjectionVal');
+  if (kpiProj) kpiProj.textContent = `S/ ${projTotal.toLocaleString('es-PE')}.00`;
+}
+window.updateRealtimeAnalytics = updateRealtimeAnalytics;
+
+// Intervalo de refresco en tiempo real (cada 30 segundos)
+if (!window._realtimeAnalyticsInterval) {
+  window._realtimeAnalyticsInterval = setInterval(updateRealtimeAnalytics, 30000);
 }
 
 // Filtro interactivo de paneles en la vista de Analítica

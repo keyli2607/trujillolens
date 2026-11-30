@@ -223,9 +223,9 @@
           </select>
 
           <select class="filter-select" id="periodSelect">
-            <option value="month" selected>Marzo 2026</option>
+            <option value="month" selected id="topbarMonthOption">Mes Actual</option>
             <option value="week">Últimos 7 Días</option>
-            <option value="quarter">Trimestre I - 2026</option>
+            <option value="quarter" id="topbarQuarterOption">Trimestre Actual</option>
           </select>
 
           <a href="${STORE_URL}" class="btn-web-link" target="_blank" title="Abrir tienda en nueva pestaña">
@@ -239,6 +239,35 @@
 
   // 4. VISTAS DEL DASHBOARD
   C.AdminViews = function () {
+    const _now = new Date();
+    const _months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const _monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
+
+    const curMIdx = _now.getMonth();
+    const curYear = _now.getFullYear();
+    const curMonthName = _months[curMIdx];
+    const curMonthShort = _monthsShort[curMIdx];
+    const curDay = _now.getDate();
+    const totalDaysMonth = new Date(curYear, curMIdx + 1, 0).getDate();
+
+    const prev1Date = new Date(curYear, curMIdx - 1, 1);
+    const prev1Name = _months[prev1Date.getMonth()];
+    const prev1Year = prev1Date.getFullYear();
+    const prev1Short = _monthsShort[prev1Date.getMonth()];
+
+    const prev2Date = new Date(curYear, curMIdx - 2, 1);
+    const prev2Name = _months[prev2Date.getMonth()];
+    const prev2Year = prev2Date.getFullYear();
+    const prev2Short = _monthsShort[prev2Date.getMonth()];
+
+    const qNum = Math.floor(curMIdx / 3) + 1;
+    const qRoman = ['I', 'II', 'III', 'IV'][qNum - 1];
+
+    let currentWeekNum = 1;
+    if (curDay > 21) currentWeekNum = 4;
+    else if (curDay > 14) currentWeekNum = 3;
+    else if (curDay > 7) currentWeekNum = 2;
+
     return LG.html`
       <div class="main-views-container">
         <!-- VISTA: VENTAS -->
@@ -467,7 +496,7 @@
               </button>
               <button type="button" class="analytics-pill" data-panel-filter="current-month" onclick="filterAnalyticsPanel('current-month')">
                 <span class="live-pulse-dot"></span>
-                <span>Mes Actual (Marzo)</span>
+                <span id="pillCurrentMonthText">Mes Actual (${curMonthName})</span>
               </button>
               <button type="button" class="analytics-pill" data-panel-filter="last-3-months" onclick="filterAnalyticsPanel('last-3-months')">
                 ${LG.icon('calendar', { size: 14, sw: 2 })}
@@ -477,7 +506,7 @@
           </div>
 
           <!-- ======================================================== -->
-          <!-- PANEL 1: ESTADÍSTICAS DEL MES ACTUAL (MARZO 2026) -->
+          <!-- PANEL 1: ESTADÍSTICAS DEL MES ACTUAL EN TIEMPO REAL -->
           <!-- ======================================================== -->
           <div class="analytics-section-card accent-current" id="analyticsPanelCurrentMonth">
             <div class="analytics-section-header">
@@ -487,8 +516,8 @@
                 </div>
                 <div>
                   <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
-                    <h3 class="analytics-section-title">Estadísticas del Mes Actual (Marzo 2026)</h3>
-                    <span class="analytics-badge badge-active"><span class="live-pulse-dot"></span> En Curso &bull; Día 26 de 31</span>
+                    <h3 class="analytics-section-title" id="analyticsTitleCurrentMonth">Estadísticas del Mes Actual (${curMonthName} ${curYear})</h3>
+                    <span class="analytics-badge badge-active" id="analyticsBadgeCurrentDay"><span class="live-pulse-dot"></span> En Curso &bull; Día ${curDay} de ${totalDaysMonth}</span>
                     <span class="analytics-badge badge-target">Meta: S/ 60,000</span>
                   </div>
                   <p class="analytics-section-sub">Seguimiento en tiempo real de facturación acumulada, ritmo de órdenes y cumplimiento presupuestario de tienda.</p>
@@ -497,7 +526,7 @@
               <div class="analytics-header-right">
                 <div class="analytics-stat-pill">
                   <span class="stat-pill-label">Cumplimiento Meta Mes</span>
-                  <strong class="stat-pill-value" style="color: #38bdf8;">91.4%</strong>
+                  <strong class="stat-pill-value" id="kpiMonthGoalPercent" style="color: #38bdf8;">91.4%</strong>
                 </div>
               </div>
             </div>
@@ -507,26 +536,26 @@
               <div class="kpi-mini-card">
                 <div class="kpi-mini-top">
                   <span class="kpi-mini-title">Facturación Acumulada</span>
-                  <span class="kpi-mini-tag tag-success">▲ +16.2% vs Feb</span>
+                  <span class="kpi-mini-tag tag-success" id="kpiDiffVsPrevMonth">▲ vs ${prev1Name}</span>
                 </div>
-                <div class="kpi-mini-value" style="color: #38bdf8;">S/ 54,820.00</div>
+                <div class="kpi-mini-value" id="kpiMonthRevenue" style="color: #38bdf8;">S/ 54,820.00</div>
                 <div class="kpi-mini-progress">
-                  <div class="kpi-progress-bar" style="width: 91.4%; background: linear-gradient(90deg, #0ea5e9, #38bdf8);"></div>
+                  <div class="kpi-progress-bar" id="kpiMonthProgressBar" style="width: 91.4%; background: linear-gradient(90deg, #0ea5e9, #38bdf8);"></div>
                 </div>
                 <div class="kpi-mini-bottom">
                   <span>Meta S/ 60,000</span>
-                  <span style="color: #38bdf8; font-weight: 600;">Faltan S/ 5,180</span>
+                  <span id="kpiMonthRemaining" style="color: #38bdf8; font-weight: 600;">Faltan S/ 5,180</span>
                 </div>
               </div>
 
               <div class="kpi-mini-card">
                 <div class="kpi-mini-top">
                   <span class="kpi-mini-title">Órdenes Atendidas</span>
-                  <span class="kpi-mini-tag tag-success">130 cerradas</span>
+                  <span class="kpi-mini-tag tag-success" id="kpiMonthOrdersTag">130 cerradas</span>
                 </div>
-                <div class="kpi-mini-value" style="color: #34d399;">130 <span style="font-size: 0.92rem; font-weight: 500; color: var(--admin-text-muted);">/ 140 meta</span></div>
+                <div class="kpi-mini-value" id="kpiMonthOrdersVal" style="color: #34d399;">130 <span style="font-size: 0.92rem; font-weight: 500; color: var(--admin-text-muted);">/ 140 meta</span></div>
                 <div class="kpi-mini-progress">
-                  <div class="kpi-progress-bar" style="width: 92.8%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
+                  <div class="kpi-progress-bar" id="kpiMonthOrdersBar" style="width: 92.8%; background: linear-gradient(90deg, #10b981, #34d399);"></div>
                 </div>
                 <div class="kpi-mini-bottom">
                   <span>98 Listas &bull; 20 Taller &bull; 12 Cola</span>
@@ -539,7 +568,7 @@
                   <span class="kpi-mini-title">Ticket Promedio</span>
                   <span class="kpi-mini-tag tag-purple">▲ +S/ 34.00</span>
                 </div>
-                <div class="kpi-mini-value" style="color: #c084fc;">S/ 421.70</div>
+                <div class="kpi-mini-value" id="kpiMonthTicketVal" style="color: #c084fc;">S/ 421.70</div>
                 <div class="kpi-mini-progress">
                   <div class="kpi-progress-bar" style="width: 85%; background: linear-gradient(90deg, #a855f7, #c084fc);"></div>
                 </div>
@@ -552,9 +581,9 @@
               <div class="kpi-mini-card">
                 <div class="kpi-mini-top">
                   <span class="kpi-mini-title">Proyección Cierre</span>
-                  <span class="kpi-mini-tag tag-warning">Ritmo S/ 2,108/día</span>
+                  <span class="kpi-mini-tag tag-warning" id="kpiMonthPaceTag">Ritmo S/ 2,108/día</span>
                 </div>
-                <div class="kpi-mini-value" style="color: #fbbf24;">S/ 62,500.00</div>
+                <div class="kpi-mini-value" id="kpiMonthProjectionVal" style="color: #fbbf24;">S/ 62,500.00</div>
                 <div class="kpi-mini-progress">
                   <div class="kpi-progress-bar" style="width: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
                 </div>
@@ -571,9 +600,9 @@
                 <div class="chart-header">
                   <div class="chart-title-wrap">
                     <h3>Ingresos Semanales del Mes vs Meta</h3>
-                    <p>Avance acumulativo por semana del mes de Marzo 2026 (S/)</p>
+                    <p id="chartWeeklySubTitle">Avance acumulativo por semana del mes de ${curMonthName} ${curYear} (S/)</p>
                   </div>
-                  <span class="nav-badge-pill" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; font-weight: 700;">Semana 4 en marcha</span>
+                  <span class="nav-badge-pill" id="chartWeeklyWeekPill" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; font-weight: 700;">Semana ${currentWeekNum} en marcha</span>
                 </div>
                 <div class="chart-container-inner" style="min-height: 250px;">
                   <canvas id="chartCurrentMonthWeekly"></canvas>
@@ -583,7 +612,7 @@
               <div class="chart-card col-4" style="margin-bottom: 0;">
                 <div class="chart-header">
                   <div class="chart-title-wrap">
-                    <h3>Mix de Facturación (Marzo)</h3>
+                    <h3 id="chartMixTitle">Mix de Facturación (${curMonthName})</h3>
                     <p>Distribución por categoría en el mes actual</p>
                   </div>
                 </div>
@@ -638,8 +667,8 @@
                 </div>
                 <div>
                   <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
-                    <h3 class="analytics-section-title">Estadísticas de los Últimos 3 Meses (Enero – Marzo 2026)</h3>
-                    <span class="analytics-badge badge-quarter">Trimestre I - 2026</span>
+                    <h3 class="analytics-section-title" id="analyticsQuarterTitle">Estadísticas de los Últimos 3 Meses (${prev2Name} – ${curMonthName} ${curYear})</h3>
+                    <span class="analytics-badge badge-quarter" id="analyticsQuarterBadge">Trimestre ${qRoman} - ${curYear}</span>
                     <span class="analytics-badge badge-growth">Crecimiento +13.7%</span>
                     <span class="analytics-badge badge-target">96.5% Meta Trimestral</span>
                   </div>
@@ -648,7 +677,7 @@
               </div>
               <div class="analytics-header-right">
                 <div class="analytics-stat-pill">
-                  <span class="stat-pill-label">Total Trimestre (Q1)</span>
+                  <span class="stat-pill-label">Total Trimestre (Q${qNum})</span>
                   <strong class="stat-pill-value" style="color: #34d399;">S/ 154,420.00</strong>
                 </div>
               </div>
@@ -722,7 +751,7 @@
               <div class="chart-card col-8" style="margin-bottom: 0;">
                 <div class="chart-header">
                   <div class="chart-title-wrap">
-                    <h3>Comparativa de Facturación y Órdenes (Ene - Feb - Mar 2026)</h3>
+                    <h3 id="chartQuarterlyTitle">Comparativa de Facturación y Órdenes (${prev2Short} - ${prev1Short} - ${curMonthShort} ${curYear})</h3>
                     <p>Facturación total (barras S/) y volumen de órdenes atendidas (línea azul)</p>
                   </div>
                   <span class="nav-badge-pill" style="background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 700;">+13.7% Trimestral</span>
@@ -740,24 +769,24 @@
                   </div>
                 </div>
                 <div class="month-comparison-list">
-                  <!-- Enero -->
+                  <!-- Mes - 2 -->
                   <div class="month-row-item">
                     <div class="month-row-header">
-                      <strong class="month-row-name">Enero 2026</strong>
+                      <strong class="month-row-name">${prev2Name} ${prev2Year}</strong>
                       <span class="month-row-total">S/ 48,200.00</span>
                     </div>
                     <div class="month-row-metrics">
                       <span>110 órdenes</span>
                       <span>Ticket: S/ 438.18</span>
-                      <span class="badge-mini-neutral">Base Q1</span>
+                      <span class="badge-mini-neutral">Base Trimestre</span>
                     </div>
                     <div class="month-row-progress"><div class="fill" style="width: 87.9%; background: #64748b;"></div></div>
                   </div>
 
-                  <!-- Febrero -->
+                  <!-- Mes - 1 -->
                   <div class="month-row-item">
                     <div class="month-row-header">
-                      <strong class="month-row-name">Febrero 2026</strong>
+                      <strong class="month-row-name">${prev1Name} ${prev1Year}</strong>
                       <span class="month-row-total">S/ 51,400.00</span>
                     </div>
                     <div class="month-row-metrics">
@@ -768,16 +797,16 @@
                     <div class="month-row-progress"><div class="fill" style="width: 93.8%; background: #0ea5e9;"></div></div>
                   </div>
 
-                  <!-- Marzo -->
+                  <!-- Mes Actual -->
                   <div class="month-row-item highlighted">
                     <div class="month-row-header">
-                      <strong class="month-row-name">Marzo 2026 (Actual)</strong>
-                      <span class="month-row-total" style="color: #34d399;">S/ 54,820.00</span>
+                      <strong class="month-row-name">${curMonthName} ${curYear} (Actual)</strong>
+                      <span class="month-row-total" id="analyticsQuarterCurMonthTotal" style="color: #34d399;">S/ 54,820.00</span>
                     </div>
                     <div class="month-row-metrics">
-                      <span>130 órdenes</span>
-                      <span>Ticket: S/ 421.70</span>
-                      <span class="badge-mini-up">▲ +6.7%</span>
+                      <span id="analyticsQuarterCurMonthOrders">130 órdenes</span>
+                      <span id="analyticsQuarterCurMonthTicket">Ticket: S/ 421.70</span>
+                      <span class="badge-mini-up">▲ En curso</span>
                     </div>
                     <div class="month-row-progress"><div class="fill" style="width: 100%; background: #10b981;"></div></div>
                   </div>
