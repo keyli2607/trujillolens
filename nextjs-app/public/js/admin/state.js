@@ -46,137 +46,149 @@
     { id: 'frm-a5', sku: 'ADU-MET-005', brand: 'Sylvane', model: 'Round Metal', material: 'Metal', color: 'Rose Gold', category: 'Damas', price: 380, stock: 0, image: 'https://images.unsplash.com/photo-1625591342279-798822d645fc?w=400&q=80' }
   ];
 
-  // Fallback Orders en caso de ejecución estática
-  const DEFAULT_ORDERS = {
-    'LGT-2025-0342': {
-      code: 'LGT-2025-0342',
-      customer: 'Carlos Mendoza Quispe',
-      dni: '45892147',
-      phone: '944123890',
-      receivedDate: '08 de Marzo, 2026',
-      estimatedDate: '10 de Marzo, 2026',
-      brand: 'Ray-Ban',
-      service: 'Montura Ray-Ban Round Metal + Cristales Antirreflejo Blue Protect UV400',
-      treatment: 'Blue Protect UV400',
-      price: 540,
-      cost: 210,
-      estado: 'listo',
-      urgente: false,
-      currentStep: 3
-    },
-    'LGT-2025-0210': {
-      code: 'LGT-2025-0210',
-      customer: 'Roberto Castillo Díaz',
-      dni: '71245890',
-      phone: '958741236',
-      receivedDate: '09 de Marzo, 2026',
-      estimatedDate: '11 de Marzo, 2026',
-      brand: 'InkaLens',
-      service: 'Cristales Fotocromáticos Transition Gen 8 + Montura Titanio Flexible',
-      treatment: 'Fotocromático Gen 8',
-      price: 460,
-      cost: 175,
-      estado: 'proceso',
-      urgente: true,
-      currentStep: 2
-    },
-    'LGT-2025-0105': {
-      code: 'LGT-2025-0105',
-      customer: 'Mariana Paredes Silva',
-      dni: '42369854',
-      phone: '962145873',
-      receivedDate: '09 de Marzo, 2026',
-      estimatedDate: '12 de Marzo, 2026',
-      brand: 'Vogue',
-      service: 'Lunas Progresivas Digitales FreeForm + Montura Vogue Eyewear',
-      treatment: 'Antirreflejo HD Premium',
-      price: 680,
-      cost: 230,
-      estado: 'proceso',
-      urgente: false,
-      currentStep: 2
-    },
-    'LGT-2025-0450': {
-      code: 'LGT-2025-0450',
-      customer: 'Andrea Fernández Ruiz',
-      dni: '70963215',
-      phone: '974581236',
-      receivedDate: '10 de Marzo, 2026',
-      estimatedDate: '13 de Marzo, 2026',
-      brand: 'Oakley',
-      service: 'Gafas de Sol Oakley Polarizadas con Graduación Espejada',
-      treatment: 'Polarizado + Espejado Azul',
-      price: 590,
-      cost: 245,
-      estado: 'cola',
-      urgente: false,
-      currentStep: 1
-    },
-    'LGT-2025-0500': {
-      code: 'LGT-2025-0500',
-      customer: 'Jorge Luis Vásquez',
-      dni: '18456321',
-      phone: '949852147',
-      receivedDate: '04 de Marzo, 2026',
-      estimatedDate: '07 de Marzo, 2026',
-      brand: 'Carrera',
-      service: 'Montura Ultraligera de Titanio + Cristales Monofocales Crizal',
-      treatment: 'Crizal Easy UV',
-      price: 490,
-      cost: 190,
-      estado: 'listo',
-      urgente: false,
-      currentStep: 3
-    },
-    'LGT-2026-0612': {
-      code: 'LGT-2026-0612',
-      customer: 'Luciana Alva Benites',
-      dni: '72658412',
-      phone: '941582369',
-      receivedDate: '10 de Marzo, 2026',
-      estimatedDate: '11 de Marzo, 2026',
-      brand: 'Sylvane',
-      service: 'Montura Oftálmica Sylvane + Cristales Blue Defense para Trabajo Digital',
-      treatment: 'Blue Defense UV420',
-      price: 380,
-      cost: 135,
-      estado: 'proceso',
-      urgente: true,
-      currentStep: 2
-    },
-    'LGT-2026-0615': {
-      code: 'LGT-2026-0615',
-      customer: 'Víctor Hugo Ramos',
-      dni: '18965412',
-      phone: '955214876',
-      receivedDate: '10 de Marzo, 2026',
-      estimatedDate: '12 de Marzo, 2026',
-      brand: 'Ray-Ban',
-      service: 'Gafas de Sol Ray-Ban Aviator Polarized G-15',
-      treatment: 'Polarizado G-15',
-      price: 520,
-      cost: 250,
-      estado: 'cola',
-      urgente: false,
-      currentStep: 1
-    },
-    'LGT-2026-0620': {
-      code: 'LGT-2026-0620',
-      customer: 'Camila Sotelo Barreto',
-      dni: '75321458',
-      phone: '966325874',
-      receivedDate: '07 de Marzo, 2026',
-      estimatedDate: '09 de Marzo, 2026',
-      brand: 'Mely',
-      service: 'Montura Mely Habana + Cristales Antirreflejo SuperClean',
-      treatment: 'Antirreflejo Hidrofóbico',
-      price: 320,
-      cost: 115,
-      estado: 'listo',
-      urgente: false,
-      currentStep: 3
+  // Fallback Orders en caso de ejecución estática - Fechas dinámicas dentro de los últimos 3 meses
+  function createDynamicOrders() {
+    const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    function fmtDate(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${day} de ${months[d.getMonth()]}, ${d.getFullYear()}`;
     }
-  };
+
+    return {
+      'LGT-2025-0342': {
+        code: 'LGT-2025-0342',
+        customer: 'Carlos Mendoza Quispe',
+        dni: '45892147',
+        phone: '944123890',
+        receivedDate: fmtDate(-5),
+        estimatedDate: fmtDate(-2),
+        brand: 'Ray-Ban',
+        service: 'Montura Ray-Ban Round Metal + Cristales Antirreflejo Blue Protect UV400',
+        treatment: 'Blue Protect UV400',
+        price: 540,
+        cost: 210,
+        estado: 'listo',
+        urgente: false,
+        currentStep: 3
+      },
+      'LGT-2025-0210': {
+        code: 'LGT-2025-0210',
+        customer: 'Roberto Castillo Díaz',
+        dni: '71245890',
+        phone: '958741236',
+        receivedDate: fmtDate(-3),
+        estimatedDate: fmtDate(0),
+        brand: 'InkaLens',
+        service: 'Cristales Fotocromáticos Transition Gen 8 + Montura Titanio Flexible',
+        treatment: 'Fotocromático Gen 8',
+        price: 460,
+        cost: 175,
+        estado: 'proceso',
+        urgente: true,
+        currentStep: 2
+      },
+      'LGT-2025-0105': {
+        code: 'LGT-2025-0105',
+        customer: 'Mariana Paredes Silva',
+        dni: '42369854',
+        phone: '962145873',
+        receivedDate: fmtDate(-4),
+        estimatedDate: fmtDate(1),
+        brand: 'Vogue',
+        service: 'Lunas Progresivas Digitales FreeForm + Montura Vogue Eyewear',
+        treatment: 'Antirreflejo HD Premium',
+        price: 680,
+        cost: 230,
+        estado: 'proceso',
+        urgente: false,
+        currentStep: 2
+      },
+      'LGT-2025-0450': {
+        code: 'LGT-2025-0450',
+        customer: 'Andrea Fernández Ruiz',
+        dni: '70963215',
+        phone: '974581236',
+        receivedDate: fmtDate(-1),
+        estimatedDate: fmtDate(2),
+        brand: 'Oakley',
+        service: 'Gafas de Sol Oakley Polarizadas con Graduación Espejada',
+        treatment: 'Polarizado + Espejado Azul',
+        price: 590,
+        cost: 245,
+        estado: 'cola',
+        urgente: false,
+        currentStep: 1
+      },
+      'LGT-2025-0500': {
+        code: 'LGT-2025-0500',
+        customer: 'Jorge Luis Vásquez',
+        dni: '18456321',
+        phone: '949852147',
+        receivedDate: fmtDate(-35),
+        estimatedDate: fmtDate(-32),
+        brand: 'Carrera',
+        service: 'Montura Ultraligera de Titanio + Cristales Monofocales Crizal',
+        treatment: 'Crizal Easy UV',
+        price: 490,
+        cost: 190,
+        estado: 'listo',
+        urgente: false,
+        currentStep: 3
+      },
+      'LGT-2026-0612': {
+        code: 'LGT-2026-0612',
+        customer: 'Luciana Alva Benites',
+        dni: '72658412',
+        phone: '941582369',
+        receivedDate: fmtDate(-2),
+        estimatedDate: fmtDate(1),
+        brand: 'Sylvane',
+        service: 'Montura Oftálmica Sylvane + Cristales Blue Defense para Trabajo Digital',
+        treatment: 'Blue Defense UV420',
+        price: 380,
+        cost: 135,
+        estado: 'proceso',
+        urgente: true,
+        currentStep: 2
+      },
+      'LGT-2026-0615': {
+        code: 'LGT-2026-0615',
+        customer: 'Víctor Hugo Ramos',
+        dni: '18965412',
+        phone: '955214876',
+        receivedDate: fmtDate(-2),
+        estimatedDate: fmtDate(2),
+        brand: 'Ray-Ban',
+        service: 'Gafas de Sol Ray-Ban Aviator Polarized G-15',
+        treatment: 'Polarizado G-15',
+        price: 520,
+        cost: 250,
+        estado: 'cola',
+        urgente: false,
+        currentStep: 1
+      },
+      'LGT-2026-0620': {
+        code: 'LGT-2026-0620',
+        customer: 'Camila Sotelo Barreto',
+        dni: '75321458',
+        phone: '966325874',
+        receivedDate: fmtDate(-68),
+        estimatedDate: fmtDate(-65),
+        brand: 'Mely',
+        service: 'Montura Mely Habana + Cristales Antirreflejo SuperClean',
+        treatment: 'Antirreflejo Hidrofóbico',
+        price: 320,
+        cost: 115,
+        estado: 'listo',
+        urgente: false,
+        currentStep: 3
+      }
+    };
+  }
+
+  const DEFAULT_ORDERS = createDynamicOrders();
 
   // Base de datos de ventas iniciales (Óptica Trujillo)
   const DEFAULT_SALES = [
