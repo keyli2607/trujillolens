@@ -282,8 +282,11 @@
       if (!Array.isArray(rows) || rows.length === 0) return null;
       return rows.map(i => ({
         id: i.id,
+        sku: i.codigo,
         brand: i.marca,
         model: i.modelo,
+        color: i.color || '',
+        material: i.tipo || '',
         stock: Number(i.cantidad) || 0,
         threshold: Number(i.umbral_minimo) || 3,
         category: i.categoria || 'Oftálmico',
@@ -408,6 +411,73 @@
     }
   }
 
+  async function createInventoryItem(item) {
+    const payload = {
+      codigo: item.sku || `INV-${Date.now().toString().slice(-6)}`,
+      marca: item.brand || 'Genérico',
+      modelo: item.model || 'Modelo General',
+      color: item.color || null,
+      tipo: item.material || null,
+      categoria: item.category || 'Oftálmico',
+      cantidad: Number(item.stock) || 0,
+      umbral_minimo: Number(item.threshold) || 5,
+      costo: Number(item.cost) || 0,
+      precio_venta: Number(item.price) || 0,
+      activo: true
+    };
+    const res = await supabaseRequest('inventario_monturas', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    return res?.[0] || null;
+  }
+
+  async function updateInventoryItem(id, item) {
+    if (!id) return null;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));
+    const filter = isUuid ? `id=eq.${encodeURIComponent(id)}` : `codigo=eq.${encodeURIComponent(item.sku || id)}`;
+    const payload = {
+      actualizado_en: new Date().toISOString()
+    };
+    if (item.brand !== undefined) payload.marca = item.brand;
+    if (item.model !== undefined) payload.modelo = item.model;
+    if (item.color !== undefined) payload.color = item.color;
+    if (item.material !== undefined) payload.tipo = item.material;
+    if (item.category !== undefined) payload.categoria = item.category;
+    if (item.stock !== undefined) payload.cantidad = Number(item.stock) || 0;
+    if (item.cost !== undefined) payload.costo = Number(item.cost) || 0;
+    if (item.price !== undefined) payload.precio_venta = Number(item.price) || 0;
+
+    const res = await supabaseRequest(`inventario_monturas?${filter}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload)
+    });
+    return res?.[0] || null;
+  }
+
+  async function createPatient(patient) {
+    const parts = String(patient.nombre || '').trim().split(/\s+/).filter(Boolean);
+    const nombres = parts.slice(0, Math.max(1, parts.length - 2)).join(' ') || patient.nombre || 'Paciente';
+    const apellidoPaterno = parts.length >= 2 ? parts[parts.length - (parts.length >= 3 ? 2 : 1)] : 'Sin Apellido';
+    const apellidoMaterno = parts.length >= 3 ? parts[parts.length - 1] : '';
+
+    const payload = {
+      dni: patient.dni || `P-${Date.now().toString().slice(-7)}`,
+      nombres,
+      apellido_paterno: apellidoPaterno,
+      apellido_materno: apellidoMaterno,
+      celular: patient.telefono || null,
+      genero: patient.genero || null,
+      ocupacion: patient.ocupacion || null,
+      direccion: patient.direccion || null
+    };
+    const res = await supabaseRequest('pacientes', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    return res?.[0] || null;
+  }
+
   async function registerAppointment(appt) {
     try {
       const [nombres, ...apellidos] = (appt.name || '').trim().split(' ');
@@ -441,12 +511,15 @@
     getSales,
     createSale,
     getInventory,
+    createInventoryItem,
+    updateInventoryItem,
     getCatalog,
     getLenses,
     loginUser,
     getUsers,
     createUser,
     getPatients,
+    createPatient,
     registerAppointment
   };
 })();

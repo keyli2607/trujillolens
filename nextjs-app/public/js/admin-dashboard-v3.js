@@ -4126,25 +4126,45 @@ function handleSaveInventory(e) {
   }
 
   // 3. Si pertenece o se agrega a state.inventory
+  let createdLocalItem = null;
+  let updatedItem = null;
   if (state && state.inventory) {
     const invIdx = state.inventory.findIndex(i => i.id === id);
     if (invIdx !== -1) {
-      state.inventory[invIdx] = {
+      updatedItem = {
         ...state.inventory[invIdx],
+        sku: sku || state.inventory[invIdx].sku,
         brand,
         category,
         model,
+        color,
+        material,
         stock,
         cost,
         price,
         status
       };
+      state.inventory[invIdx] = updatedItem;
     } else if (!id || source === 'new') {
       const newId = 'inv-' + Date.now();
-      state.inventory.unshift({ id: newId, category, brand, model, stock, cost, price, status, threshold: 5 });
+      createdLocalItem = {
+        id: newId,
+        sku: sku || `INV-${Date.now().toString().slice(-6)}`,
+        category,
+        brand,
+        model,
+        color,
+        material,
+        stock,
+        cost,
+        price,
+        status,
+        threshold: 5
+      };
+      state.inventory.unshift(createdLocalItem);
     }
   }
-  
+
   if (typeof renderInventory === 'function') renderInventory();
   if (typeof window.renderInventory === 'function') window.renderInventory();
 
@@ -4152,6 +4172,28 @@ function handleSaveInventory(e) {
   if (modal) modal.classList.remove('active');
 
   showToast(`Producto ${id ? 'actualizado' : 'agregado'}: ${brand} ${model}`);
+
+  // 4. Sincronizar con Supabase (inventario_monturas)
+  if (createdLocalItem && window.LG?.supabase?.createInventoryItem) {
+    window.LG.supabase.createInventoryItem(createdLocalItem)
+      .then(saved => {
+        if (saved?.id) {
+          createdLocalItem.id = saved.id;
+          createdLocalItem.sku = saved.codigo || createdLocalItem.sku;
+          if (typeof renderInventory === 'function') renderInventory();
+        }
+      })
+      .catch(err => {
+        console.warn('[Supabase] No se pudo guardar inventario en la nube:', err);
+        showToast(`Aviso: guardado solo localmente (${err.message})`);
+      });
+  } else if (updatedItem && window.LG?.supabase?.updateInventoryItem) {
+    window.LG.supabase.updateInventoryItem(updatedItem.id, updatedItem)
+      .catch(err => {
+        console.warn('[Supabase] No se pudo actualizar inventario en la nube:', err);
+        showToast(`Aviso: actualizado solo localmente (${err.message})`);
+      });
+  }
 }
 window.handleSaveInventory = handleSaveInventory;
 window.replenishStock = function(itemId) {
@@ -4161,6 +4203,13 @@ window.replenishStock = function(itemId) {
     item.status = item.stock > item.threshold ? 'good' : 'medium';
     renderInventory();
     showToast(`Reabastecido: +5 unidades de ${item.brand} ${item.model}`);
+    if (window.LG?.supabase?.updateInventoryItem) {
+      window.LG.supabase.updateInventoryItem(item.id, { sku: item.sku, stock: item.stock })
+        .catch(err => {
+          console.warn('[Supabase] Error actualizando stock:', err);
+          showToast(`Aviso: stock no sincronizado (${err.message})`);
+        });
+    }
   }
 };
 
@@ -6004,6 +6053,14 @@ window.openNewPatientModal = function() {
       modal.classList.remove('active');
       renderCRM();
       showToast(`Paciente ${nombre} registrado con éxito en el CRM`);
+
+      if (window.LG?.supabase?.createPatient) {
+        window.LG.supabase.createPatient(newPat)
+          .catch(err => {
+            console.warn('[Supabase] No se pudo guardar paciente en la nube:', err);
+            showToast(`Aviso: paciente guardado solo localmente (${err.message})`);
+          });
+      }
     });
   }
 
