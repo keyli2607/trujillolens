@@ -9,8 +9,8 @@
 
   const ADMIN_STORAGE_KEY = 'lens_group_admin_session';
 
-  const SUPABASE_URL = 'https://ijgjmjkcqquctjahvgot.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_Zwy0deNz_LQ-6DaUopa1uA_w-OWPI-j';
+  const SUPABASE_URL = 'https://endtlrdemkvqxguypehe.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_WZbpkmTDTD0VRuhVOrGTDA_iQgjq8xj';
 
   const API_ORDERS_URL = `${SUPABASE_URL}/rest/v1/ordenes_laboratorio?select=*,ventas(*)`;
   const API_LOGIN_URL = `${SUPABASE_URL}/rest/v1/usuarios`;

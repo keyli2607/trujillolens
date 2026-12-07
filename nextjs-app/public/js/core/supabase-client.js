@@ -17,8 +17,8 @@
   const LG = (window.LG = window.LG || {});
 
   const CONFIG = {
-    url: 'https://ijgjmjkcqquctjahvgot.supabase.co',
-    anonKey: 'sb_publishable_Zwy0deNz_LQ-6DaUopa1uA_w-OWPI-j'
+    url: 'https://endtlrdemkvqxguypehe.supabase.co',
+    anonKey: 'sb_publishable_WZbpkmTDTD0VRuhVOrGTDA_iQgjq8xj'
   };
 
   /**

@@ -46,8 +46,8 @@ export default function LibroDeReclamaciones() {
 
     try {
       // Guardar en Supabase a través del endpoint o fetch directo
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ijgjmjkcqquctjahvgot.supabase.co';
-      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_Zwy0deNz_LQ-6DaUopa1uA_w-OWPI-j';
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://endtlrdemkvqxguypehe.supabase.co';
+      const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_WZbpkmTDTD0VRuhVOrGTDA_iQgjq8xj';
 
       await fetch(`${supabaseUrl}/rest/v1/reclamaciones`, {
         method: 'POST',
