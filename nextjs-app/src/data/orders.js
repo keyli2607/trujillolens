@@ -134,6 +134,10 @@ function createOrdersData() {
   };
 }
 
+export function getOrdersData() {
+  return createOrdersData();
+}
+
 export const ORDERS_DB = createOrdersData();
 
 export const STEP_ICONS = {

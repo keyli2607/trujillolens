@@ -6,10 +6,15 @@ function setupAppointmentForm() {
   const form = document.getElementById('appointmentForm');
   if (!form) return;
 
-  // Set min date to today
+  // Set min date to today (hora local Perú America/Lima)
   const dateInput = document.getElementById('apptDate');
   if (dateInput) {
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Lima',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
     dateInput.min = today;
   }
 

@@ -262,8 +262,9 @@
     estDate.setDate(estDate.getDate() + optDays);
     
     const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
-    const dateStr = `${today.getDate()} de ${meses[today.getMonth()]}, 2026`;
-    const estDateStr = `${estDate.getDate()} de ${meses[estDate.getMonth()]}, 2026`;
+    const padDay = d => String(d.getDate()).padStart(2, '0');
+    const dateStr = `${padDay(today)} de ${meses[today.getMonth()]}, ${today.getFullYear()}`;
+    const estDateStr = `${padDay(estDate)} de ${meses[estDate.getMonth()]}, ${estDate.getFullYear()}`;
 
     const newOrder = {
       code,

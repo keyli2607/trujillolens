@@ -2566,16 +2566,17 @@ window.handleNewSaleSubmit = async function(e) {
     const orderNum = Math.floor(1000 + Math.random() * 9000);
     const orderCode = `LGT-2026-${orderNum}`;
     const _months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-    const curMonthTxt = _months[now.getMonth()];
-    const curYearNum = now.getFullYear();
+    const estDate = new Date(now);
+    estDate.setDate(estDate.getDate() + (isUrgent ? 1 : 2));
+    const padDay = d => String(d.getDate()).padStart(2, '0');
     
     state.orders[orderCode] = {
       code: orderCode,
       customer: customerName,
       dni: customerDocNumber,
       phone: customerPhone,
-      receivedDate: `${now.getDate()} de ${curMonthTxt}, ${curYearNum}`,
-      estimatedDate: `${now.getDate() + (isUrgent ? 1 : 2)} de ${curMonthTxt}, ${curYearNum}`,
+      receivedDate: `${padDay(now)} de ${_months[now.getMonth()]}, ${now.getFullYear()}`,
+      estimatedDate: `${padDay(estDate)} de ${_months[estDate.getMonth()]}, ${estDate.getFullYear()}`,
       brand: frameName.split(' ')[0] || 'LensGroup',
       service: `${frameName} + ${lensName}`,
       treatment: lensName,
@@ -3882,8 +3883,9 @@ async function handleCreateOrder(e) {
   estDate.setDate(estDate.getDate() + optDays);
   
   const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
-  const dateStr = `${today.getDate()} de ${meses[today.getMonth()]}, 2026`;
-  const estDateStr = `${estDate.getDate()} de ${meses[estDate.getMonth()]}, 2026`;
+  const padDay = d => String(d.getDate()).padStart(2, '0');
+  const dateStr = `${padDay(today)} de ${meses[today.getMonth()]}, ${today.getFullYear()}`;
+  const estDateStr = `${padDay(estDate)} de ${meses[estDate.getMonth()]}, ${estDate.getFullYear()}`;
 
   const newOrder = {
     code,

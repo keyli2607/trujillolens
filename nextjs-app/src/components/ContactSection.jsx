@@ -21,8 +21,13 @@ export default function ContactSection() {
   const [todayDate, setTodayDate] = useState("");
 
   useEffect(() => {
-    // Set min date
-    const today = new Date().toISOString().split("T")[0];
+    // Set min date (hora local Perú America/Lima, evita salto de día por UTC)
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Lima",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
     setTodayDate(today);
 
     // Live Store Status (Trujillo Timezone UTC-5)

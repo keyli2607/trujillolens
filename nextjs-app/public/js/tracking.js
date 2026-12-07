@@ -52,120 +52,144 @@ function mapStatusToStep(val) {
   return 1;
 }
 
-// Mock Database de Órdenes Reales para Lens Group Trujillo (Flujo 3 Pasos) - Fechas dinámicas en tiempo real
-const _now = new Date();
-const _months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const _monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
-const _curMonth = _months[_now.getMonth()];
-const _curMShort = _monthsShort[_now.getMonth()];
-const _curYear = _now.getFullYear();
+// Mock Database de Órdenes Reales para Lens Group Trujillo (Flujo 3 Pasos) - Fechas dinámicas conforme al calendario real
+function createDynamicTrackingOrdersDb() {
+  const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'];
 
-const ORDERS_DB = {
-  'LGT-2025-0342': {
-    code: 'LGT-2025-0342',
-    customer: 'Carlos Mendoza Quispe',
-    receivedDate: `08 de ${_curMonth}, ${_curYear}`,
-    estimatedDate: `10 de ${_curMonth}, ${_curYear}`,
-    service: 'Montura Ray-Ban Round Metal + Cristales Antirreflejo Blue Protect UV400',
-    branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
-    currentStep: 3,
-    statusTitle: '¡Listo para Recoger en Tienda!',
-    statusBadgeText: 'Listo',
-    statusBadgeClass: 'state-badge-ready',
-    statusBoxClass: 'status-box-ready',
-    statusDesc: 'Tu pedido ya está en tienda listo para ser entregado.',
-    showPickupBanner: true,
-    history: [
-      { step: 1, name: 'Cola', date: `08 ${_curMShort} - 10:30 AM`, desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
-      { step: 2, name: 'Proceso', date: `08 ${_curMShort} - 03:15 PM`, desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
-      { step: 3, name: 'Listo', date: `10 ${_curMShort} - 09:00 AM`, desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
-    ]
-  },
-
-  'LGT-2025-0210': {
-    code: 'LGT-2025-0210',
-    customer: 'Roberto Castillo Díaz',
-    receivedDate: `09 de ${_curMonth}, ${_curYear}`,
-    estimatedDate: `11 de ${_curMonth}, ${_curYear}`,
-    service: 'Cristales Fotocromáticos Transition Gen 8 + Montura Titanio Flexible',
-    branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
-    currentStep: 2,
-    statusTitle: 'En Proceso de Laboratorio',
-    statusBadgeText: 'Proceso',
-    statusBadgeClass: 'state-badge-progress',
-    statusBoxClass: 'status-box-progress',
-    statusDesc: 'Tallado digital, biselado y control de calidad en laboratorio.',
-    showPickupBanner: false,
-    history: [
-      { step: 1, name: 'Cola', date: `09 ${_curMShort} - 11:00 AM`, desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
-      { step: 2, name: 'Proceso', date: `09 ${_curMShort} - 05:20 PM`, desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
-      { step: 3, name: 'Listo', date: `Estimado: 11 ${_curMShort}`, desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
-    ]
-  },
-
-  'LGT-2025-0105': {
-    code: 'LGT-2025-0105',
-    customer: 'Mariana Paredes Silva',
-    receivedDate: `09 de ${_curMonth}, ${_curYear}`,
-    estimatedDate: `12 de ${_curMonth}, ${_curYear}`,
-    service: 'Lunas Progresivas Digitales FreeForm + Montura Vogue Eyewear',
-    branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
-    currentStep: 2,
-    statusTitle: 'En Proceso de Laboratorio',
-    statusBadgeText: 'Proceso',
-    statusBadgeClass: 'state-badge-progress',
-    statusBoxClass: 'status-box-progress',
-    statusDesc: 'Tallado digital, biselado y control de calidad en laboratorio.',
-    showPickupBanner: false,
-    history: [
-      { step: 1, name: 'Cola', date: `09 ${_curMShort} - 04:00 PM`, desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
-      { step: 2, name: 'Proceso', date: `10 ${_curMShort} - 08:30 AM`, desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
-      { step: 3, name: 'Listo', date: `Estimado: 12 ${_curMShort}`, desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
-    ]
-  },
-
-  'LGT-2025-0450': {
-    code: 'LGT-2025-0450',
-    customer: 'Andrea Fernández Ruiz',
-    receivedDate: `10 de ${_curMonth}, ${_curYear}`,
-    estimatedDate: `13 de ${_curMonth}, ${_curYear}`,
-    service: 'Gafas de Sol Oakley Polarizadas con Graduación Espejada',
-    branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
-    currentStep: 1,
-    statusTitle: 'En Cola de Espera',
-    statusBadgeText: 'Cola',
-    statusBadgeClass: 'state-badge-progress',
-    statusBoxClass: 'status-box-progress',
-    statusDesc: 'Receta registrada y montura asignada. En espera de laboratorio.',
-    showPickupBanner: false,
-    history: [
-      { step: 1, name: 'Cola', date: `10 ${_curMShort} - 09:45 AM`, desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
-      { step: 2, name: 'Proceso', date: `Estimado: 11 ${_curMShort}`, desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
-      { step: 3, name: 'Listo', date: `Estimado: 13 ${_curMShort}`, desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
-    ]
-  },
-
-  'LGT-2025-0500': {
-    code: 'LGT-2025-0500',
-    customer: 'Jorge Luis Vásquez',
-    receivedDate: `04 de ${_curMonth}, ${_curYear}`,
-    estimatedDate: `07 de ${_curMonth}, ${_curYear}`,
-    service: 'Montura Ultraligera de Titanio + Cristales Monofocales Crizal',
-    branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
-    currentStep: 3,
-    statusTitle: '¡Listo para Recoger en Tienda!',
-    statusBadgeText: 'Listo',
-    statusBadgeClass: 'state-badge-ready',
-    statusBoxClass: 'status-box-ready',
-    statusDesc: 'Tu pedido ya está en tienda listo para ser entregado.',
-    showPickupBanner: true,
-    history: [
-      { step: 1, name: 'Cola', date: `04 ${_curMShort} - 11:15 AM`, desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
-      { step: 2, name: 'Proceso', date: `05 ${_curMShort} - 02:30 PM`, desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
-      { step: 3, name: 'Listo', date: `07 ${_curMShort} - 10:00 AM`, desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
-    ]
+  function dateWithOffset(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    return d;
   }
-};
+
+  function fmtDate(offsetDays) {
+    const d = dateWithOffset(offsetDays);
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${day} de ${months[d.getMonth()]}, ${d.getFullYear()}`;
+  }
+
+  function fmtHist(offsetDays, timeStr) {
+    const d = dateWithOffset(offsetDays);
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${day} ${monthsShort[d.getMonth()]} - ${timeStr}`;
+  }
+
+  function fmtEst(offsetDays) {
+    const d = dateWithOffset(offsetDays);
+    const day = String(d.getDate()).padStart(2, '0');
+    return `Estimado: ${day} ${monthsShort[d.getMonth()]}`;
+  }
+
+  return {
+    'LGT-2025-0342': {
+      code: 'LGT-2025-0342',
+      customer: 'Carlos Mendoza Quispe',
+      receivedDate: fmtDate(-5),
+      estimatedDate: fmtDate(-2),
+      service: 'Montura Ray-Ban Round Metal + Cristales Antirreflejo Blue Protect UV400',
+      branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
+      currentStep: 3,
+      statusTitle: '¡Listo para Recoger en Tienda!',
+      statusBadgeText: 'Listo',
+      statusBadgeClass: 'state-badge-ready',
+      statusBoxClass: 'status-box-ready',
+      statusDesc: 'Tu pedido ya está en tienda listo para ser entregado.',
+      showPickupBanner: true,
+      history: [
+        { step: 1, name: 'Cola', date: fmtHist(-5, '10:30 AM'), desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
+        { step: 2, name: 'Proceso', date: fmtHist(-5, '03:15 PM'), desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
+        { step: 3, name: 'Listo', date: fmtHist(-2, '09:00 AM'), desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
+      ]
+    },
+
+    'LGT-2025-0210': {
+      code: 'LGT-2025-0210',
+      customer: 'Roberto Castillo Díaz',
+      receivedDate: fmtDate(-3),
+      estimatedDate: fmtDate(0),
+      service: 'Cristales Fotocromáticos Transition Gen 8 + Montura Titanio Flexible',
+      branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
+      currentStep: 2,
+      statusTitle: 'En Proceso de Laboratorio',
+      statusBadgeText: 'Proceso',
+      statusBadgeClass: 'state-badge-progress',
+      statusBoxClass: 'status-box-progress',
+      statusDesc: 'Tallado digital, biselado y control de calidad en laboratorio.',
+      showPickupBanner: false,
+      history: [
+        { step: 1, name: 'Cola', date: fmtHist(-3, '11:00 AM'), desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
+        { step: 2, name: 'Proceso', date: fmtHist(-3, '05:20 PM'), desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
+        { step: 3, name: 'Listo', date: fmtEst(0), desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
+      ]
+    },
+
+    'LGT-2025-0105': {
+      code: 'LGT-2025-0105',
+      customer: 'Mariana Paredes Silva',
+      receivedDate: fmtDate(-4),
+      estimatedDate: fmtDate(1),
+      service: 'Lunas Progresivas Digitales FreeForm + Montura Vogue Eyewear',
+      branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
+      currentStep: 2,
+      statusTitle: 'En Proceso de Laboratorio',
+      statusBadgeText: 'Proceso',
+      statusBadgeClass: 'state-badge-progress',
+      statusBoxClass: 'status-box-progress',
+      statusDesc: 'Tallado digital, biselado y control de calidad en laboratorio.',
+      showPickupBanner: false,
+      history: [
+        { step: 1, name: 'Cola', date: fmtHist(-4, '04:00 PM'), desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
+        { step: 2, name: 'Proceso', date: fmtHist(-3, '08:30 AM'), desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
+        { step: 3, name: 'Listo', date: fmtEst(1), desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
+      ]
+    },
+
+    'LGT-2025-0450': {
+      code: 'LGT-2025-0450',
+      customer: 'Andrea Fernández Ruiz',
+      receivedDate: fmtDate(-1),
+      estimatedDate: fmtDate(2),
+      service: 'Gafas de Sol Oakley Polarizadas con Graduación Espejada',
+      branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
+      currentStep: 1,
+      statusTitle: 'En Cola de Espera',
+      statusBadgeText: 'Cola',
+      statusBadgeClass: 'state-badge-progress',
+      statusBoxClass: 'status-box-progress',
+      statusDesc: 'Receta registrada y montura asignada. En espera de laboratorio.',
+      showPickupBanner: false,
+      history: [
+        { step: 1, name: 'Cola', date: fmtHist(-1, '09:45 AM'), desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
+        { step: 2, name: 'Proceso', date: fmtEst(1), desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
+        { step: 3, name: 'Listo', date: fmtEst(2), desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
+      ]
+    },
+
+    'LGT-2025-0500': {
+      code: 'LGT-2025-0500',
+      customer: 'Jorge Luis Vásquez',
+      receivedDate: fmtDate(-35),
+      estimatedDate: fmtDate(-32),
+      service: 'Montura Ultraligera de Titanio + Cristales Monofocales Crizal',
+      branch: 'Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001',
+      currentStep: 3,
+      statusTitle: '¡Listo para Recoger en Tienda!',
+      statusBadgeText: 'Listo',
+      statusBadgeClass: 'state-badge-ready',
+      statusBoxClass: 'status-box-ready',
+      statusDesc: 'Tu pedido ya está en tienda listo para ser entregado.',
+      showPickupBanner: true,
+      history: [
+        { step: 1, name: 'Cola', date: fmtHist(-35, '11:15 AM'), desc: 'Receta registrada y montura asignada. En espera de laboratorio.' },
+        { step: 2, name: 'Proceso', date: fmtHist(-34, '02:30 PM'), desc: 'Tallado digital, biselado y control de calidad en laboratorio.' },
+        { step: 3, name: 'Listo', date: fmtHist(-32, '10:00 AM'), desc: 'Tu pedido ya está en tienda listo para ser entregado.' }
+      ]
+    }
+  };
+}
+
+const ORDERS_DB = createDynamicTrackingOrdersDb();
 
 function normalizeOrder(order) {
   const safeStep = mapStatusToStep(order.estado || order.currentStep);
@@ -217,7 +241,9 @@ function getOrdersData() {
     console.warn('No se pudo cargar la base de órdenes guardada.', error);
   }
 
-  return Object.fromEntries(Object.entries(ORDERS_DB).map(([code, order]) => [code, normalizeOrder(order)]));
+  return Object.fromEntries(
+    Object.entries(createDynamicTrackingOrdersDb()).map(([code, order]) => [code, normalizeOrder(order)])
+  );
 }
 
 function persistOrdersData(ordersObject) {
