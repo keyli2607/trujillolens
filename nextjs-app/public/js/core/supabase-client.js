@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    LENS GROUP TRUJILLO — CLIENTE NATIVO DE SUPABASE (BROWSER / REST)
    --------------------------------------------------------------------------
@@ -171,6 +172,9 @@
     if (!order || !order.code) throw new Error('Se requiere código de orden');
 
     try {
+      const estDate = new Date();
+      estDate.setDate(estDate.getDate() + (order.urgente ? 1 : 2));
+
       const ventaPayload = {
         numero_ticket: order.code,
         paciente_nombre: order.customer || '',
@@ -182,7 +186,8 @@
         precio_total: Number(order.price) || 0,
         costo_total: Number(order.cost) || 0,
         tipo_pedido: order.urgente ? 'Urgente' : 'Normal',
-        estado_entrega: order.estado || 'Por Entregar'
+        estado_entrega: order.estado || 'Por Entregar',
+        fecha_entrega: estDate.toISOString()
       };
 
       let ventaId = null;

@@ -50,11 +50,16 @@ const STATUS_NAMES = {
   3: "Listo",
 };
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_URL =
+  process.env.SUPABASE_URL ||
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  "https://endtlrdemkvqxguypehe.supabase.co";
 const SUPABASE_ANON_KEY =
   process.env.SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  "sb_publishable_WZbpkmTDTD0VRuhVOrGTDA_iQgjq8xj";
 
 function formatDate(value, fallback = "Pendiente") {
   if (!value) return fallback;
@@ -80,20 +85,43 @@ function buildHistory(order, currentStep) {
   }));
 }
 
+function estimateDeliveryIso(order) {
+  if (!order?.creado_en) return null;
+  const base = new Date(order.creado_en);
+  if (Number.isNaN(base.getTime())) return null;
+  base.setDate(base.getDate() + (order.urgente ? 1 : 2));
+  return base.toISOString();
+}
+
 function mapOrder(order) {
   const currentStep = mapStatusToStep(order.estado);
   const statusDef = ORDER_STATUS_DEFS[currentStep];
   const sale = order.ventas || {};
   const patient = sale.pacientes || {};
-  const branch = sale.sucursales || {};
+  const notesName = order.notas_taller ? String(order.notas_taller).split(" - ")[0].trim() : "";
+
+  const frameDesc = (sale.montura_descripcion || "").trim();
+  const lensDesc = (sale.luna_descripcion || "").trim();
+  const service =
+    frameDesc && lensDesc
+      ? frameDesc.toLowerCase().includes(lensDesc.toLowerCase())
+        ? frameDesc
+        : `${frameDesc} + ${lensDesc}`
+      : frameDesc || lensDesc || "Servicio óptico registrado";
+
+  const estimatedRaw = sale.fecha_entrega || order.completado_en || estimateDeliveryIso(order);
 
   return {
     code: order.numero_ticket,
-    customer: [patient.nombres, patient.apellido_paterno, patient.apellido_materno].filter(Boolean).join(" ") || "Cliente registrado",
+    customer:
+      sale.paciente_nombre ||
+      [patient.nombres, patient.apellido_paterno, patient.apellido_materno].filter(Boolean).join(" ") ||
+      notesName ||
+      "Cliente registrado",
     receivedDate: formatDate(order.creado_en),
-    estimatedDate: formatDate(sale.fecha_entrega, "Por confirmar"),
-    service: [sale.montura_descripcion, sale.luna_descripcion].filter(Boolean).join(" + ") || "Servicio óptico registrado",
-    branch: branch.direccion || "Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001",
+    estimatedDate: formatDate(estimatedRaw, "Por confirmar"),
+    service,
+    branch: "Galería San Antonio, Jr. Gamarra N° 778, Trujillo 13001",
     currentStep,
     estado: statusDef.key,
     statusTitle: statusDef.statusTitle,
@@ -120,7 +148,7 @@ export async function GET(request, { params }) {
   const query = new URL("/rest/v1/ordenes_laboratorio", SUPABASE_URL);
   query.searchParams.set(
     "select",
-    "numero_ticket,estado,creado_en,iniciado_en,completado_en,ventas(numero_ticket,fecha_entrega,montura_descripcion,luna_descripcion,pacientes(nombres,apellido_paterno,apellido_materno),sucursales(direccion))"
+    "numero_ticket,estado,urgente,notas_taller,creado_en,iniciado_en,completado_en,ventas(numero_ticket,fecha_entrega,montura_marca,montura_descripcion,luna_descripcion,paciente_nombre,pacientes(nombres,apellido_paterno,apellido_materno))"
   );
   query.searchParams.set("numero_ticket", `eq.${code}`);
   query.searchParams.set("limit", "1");
